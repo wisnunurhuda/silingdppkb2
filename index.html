@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pendampingan KRS - DPPKB Kabupaten Tangerang</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#7e22ce" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .login-bg {
+      background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(88, 28, 135, 0.65)), url('foto_bupati.jpeg');
+      background-size: cover; background-position: center; background-attachment: fixed;
+    }
+    .app-header { background: linear-gradient(90deg, #f3e8ff 0%, #e9d5ff 100%); color: #3b0764; border-bottom: 1px solid #d8b4fe; }
+    .app-nav-bar { background-color: #f3e8ff; border-top: 1px solid #e9d5ff; }
+    body.role-admin #tab-content-form, body.role-admin #tab-content-history, body.role-admin .app-nav-bar { display: none !important; }
+    body.role-admin.admin-open-workspace .app-nav-bar { display: block !important; }
+    body.role-admin.admin-open-workspace #tab-content-form:not(.hidden),
+    body.role-admin.admin-open-workspace #tab-content-history:not(.hidden) { display: block !important; }
+    body.role-kader #admin-dashboard { display: none !important; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .overflow-x-auto, .max-h-\[540px\] { overflow: visible !important; max-height: none !important; }
+      #table-rekap-tpk { min-width: 0 !important; font-size: 7px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- HALAMAN LOGIN -->
+  <section id="view-login" class="login-bg min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-purple-100 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="flex justify-center mb-3">
+          <img src="logo.png" alt="Logo DPPKB Kabupaten Tangerang" class="h-16 w-auto object-contain"
+            onerror="this.style.display='none'; document.getElementById('login-logo-fallback').classList.remove('hidden');" />
+          <div id="login-logo-fallback" class="hidden w-14 h-14 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-8 h-8"></i>
+          </div>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Pendampingan KRS Kabupaten Tangerang</h1>
+        <p class="text-xs sm:text-sm text-purple-900/80 font-medium mt-1">DPPKB Kabupaten Tangerang • Sistem Terpadu TPK</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 bg-purple-50 p-1 rounded-xl mb-5 border border-purple-100">
+        <button type="button" id="role-kader" onclick="setLoginRole('kader')" class="py-2 px-3 rounded-lg text-sm font-semibold bg-white text-purple-900 shadow-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i> Kader TPK
+        </button>
+        <button type="button" id="role-admin" onclick="setLoginRole('admin')" class="py-2 px-3 rounded-lg text-sm font-semibold text-purple-800/70 flex items-center justify-center gap-1.5">
+          <i data-lucide="shield" class="w-4 h-4"></i> Admin DPPKB
+        </button>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Username</label>
+          <input id="login-username" type="text" required placeholder="Contoh: 360307_KRONJO" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <input id="login-password" type="password" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm" />
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Masuk ke Aplikasi
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="view-app" class="hidden min-h-screen flex-col">
+    <header class="app-header sticky top-0 z-30 shadow-sm no-print">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="bg-white/90 rounded-xl p-1.5 border border-purple-200 shrink-0">
+            <img src="logo.png" alt="Logo DPPKB" class="h-9 w-auto object-contain"
+              onerror="this.style.display='none'; document.getElementById('header-logo-fallback').classList.remove('hidden');" />
+            <div id="header-logo-fallback" class="hidden w-9 h-9 flex items-center justify-center text-purple-800">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-lg font-bold leading-tight truncate">
+              Aplikasi Pendampingan KRS Oleh Tim Pendamping Keluarga Kabupaten Tangerang
+            </h1>
+            <div class="mt-0.5 flex flex-wrap items-center gap-2">
+              <span id="header-user-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-purple-900/10 text-purple-950"></span>
+              <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-slate-700 border border-purple-200">
+                <i data-lucide="database" class="w-3 h-3"></i> Lokal
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="pullFromGoogleSheet(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/90 hover:bg-white text-purple-950 border border-purple-300 text-xs sm:text-sm font-semibold">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sinkron
+          </button>
+          <button id="btn-header-spreadsheet" type="button" onclick="openSyncModal()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-white/85 hover:bg-white text-purple-950 border border-purple-300 text-xs sm:text-sm font-semibold">
+            <i data-lucide="settings" class="w-4 h-4"></i> Link Spreadsheet
+          </button>
+          <button type="button" onclick="handleLogout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+          </button>
+        </div>
+      </div>
+
+      <div class="app-nav-bar hidden sm:block">
+        <div class="max-w-7xl mx-auto px-4 flex gap-2">
+          <button id="tab-form-desktop" type="button" data-active="true" onclick="switchTab('form')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-purple-800 text-purple-950 flex items-center gap-2">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i> Tambah Data Baru
+          </button>
+          <button id="tab-history-desktop" type="button" data-active="false" onclick="switchTab('history')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-purple-800/75 hover:text-purple-950 flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i> Pemutakhiran / Riwayat Pendampingan
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+      <!-- DASHBOARD ADMIN -->
+      <section id="admin-dashboard" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-purple-700"></i> Monitoring Pendampingan KRS DPPKB
+            </h2>
+            <p class="text-sm text-slate-500">Rekapitulasi tersinkronisasi dengan Google Spreadsheet (polling otomatis tiap 45 detik saat aktif).</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button id="btn-toggle-admin-workspace" type="button" onclick="toggleAdminWorkspace()" class="px-3.5 py-2 rounded-xl border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-950 text-sm font-semibold">
+              Buka Form / Riwayat
+            </button>
+            <button type="button" onclick="openSyncModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="settings" class="w-4 h-4"></i> Link Spreadsheet
+            </button>
+            <button type="button" onclick="exportRekapExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Unduh Excel
+            </button>
+            <button type="button" onclick="openOfficialPdfReport()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-4 h-4"></i> Unduh PDF Resmi
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">TAHUN</label>
+            <select id="filter-tahun" onchange="renderAdminDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">BULAN</label>
+            <select id="filter-bulan" onchange="renderAdminDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="all">Semua Bulan</option>
+              <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+              <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+              <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">KECAMATAN</label>
+            <select id="filter-kecamatan" onchange="onFilterKecamatanChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">DESA / KELURAHAN</label>
+            <select id="filter-desa" onchange="renderAdminDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              <option value="all">Semua Desa/Kelurahan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl p-4 border-l-4 border-sky-500 shadow-sm"><div class="text-xs font-semibold text-slate-500">Jumlah Keluarga</div><div id="kpi-keluarga" class="text-2xl font-bold text-slate-900 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl p-4 border-l-4 border-emerald-600 shadow-sm"><div class="text-xs font-semibold text-slate-500">Jumlah Sasaran KRS</div><div id="kpi-sasaran" class="text-2xl font-bold text-slate-900 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl p-4 border-l-4 border-rose-500 shadow-sm"><div class="text-xs font-semibold text-slate-500">Keluarga Berisiko</div><div id="kpi-berisiko" class="text-2xl font-bold text-rose-600 mt-1">0</div></div>
+          <div class="bg-white rounded-2xl p-4 border-l-4 border-teal-500 shadow-sm"><div class="text-xs font-semibold text-slate-500">Tidak Berisiko</div><div id="kpi-aman" class="text-2xl font-bold text-emerald-700 mt-1">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Kader Aktif</div><div id="kpi-kader" class="text-xl font-bold text-indigo-700 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Pendampingan</div><div id="kpi-pendampingan" class="text-xl font-bold text-emerald-700 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Belum Damping</div><div id="kpi-belum" class="text-xl font-bold text-amber-600 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">% Pendampingan</div><div id="kpi-persen" class="text-xl font-bold text-purple-700 mt-0.5">0%</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Perlu Intervensi</div><div id="kpi-intervensi" class="text-xl font-bold text-rose-600 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Sudah Intervensi</div><div id="kpi-selesai-intervensi" class="text-xl font-bold text-teal-700 mt-0.5">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">PUS</div><div id="kpi-pus" class="text-xl font-bold mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Catin</div><div id="kpi-catin" class="text-xl font-bold mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Bumil</div><div id="kpi-bumil" class="text-xl font-bold text-emerald-700 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Bupas</div><div id="kpi-bupas" class="text-xl font-bold text-purple-700 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Baduta</div><div id="kpi-baduta" class="text-xl font-bold text-sky-700 mt-0.5">0</div></div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 text-center"><div class="text-xs text-slate-500">Balita</div><div id="kpi-balita" class="text-xl font-bold text-amber-600 mt-0.5">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Pencapaian Pendampingan TPK Per-Wilayah</h3>
+            <canvas id="chart-wilayah" height="160"></canvas>
+          </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-3">Indikator Berisiko Detail</h3>
+            <canvas id="chart-indikator" height="160"></canvas>
+          </div>
+        </div>
+
+        <!-- DAFTAR REKAPITULASI HASIL PENDAMPINGAN TPK -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+  <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+    <span>📋</span> Daftar Rekapitulasi Hasil Pendampingan TPK
+  </h2>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <select id="rekap-filter-kecamatan" onchange="applyRekapTableFilters()"
+      class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+      <option value="all">Semua Kecamatan</option>
+      <option value="Balaraja">Balaraja</option>
+      <option value="Cikupa">Cikupa</option>
+      <option value="Cisauk">Cisauk</option>
+      <option value="Cisoka">Cisoka</option>
+      <option value="Curug">Curug</option>
+      <option value="Gunung Kaler">Gunung Kaler</option>
+      <option value="Jambe">Jambe</option>
+      <option value="Jayanti">Jayanti</option>
+      <option value="Kelapa Dua">Kelapa Dua</option>
+      <option value="Kemiri">Kemiri</option>
+      <option value="Kresek">Kresek</option>
+      <option value="Kronjo">Kronjo</option>
+      <option value="Kosambi">Kosambi</option>
+      <option value="Legok">Legok</option>
+      <option value="Mauk">Mauk</option>
+      <option value="Mekar Baru">Mekar Baru</option>
+      <option value="Pagedangan">Pagedangan</option>
+      <option value="Pakuhaji">Pakuhaji</option>
+      <option value="Panongan">Panongan</option>
+      <option value="Pasar Kemis">Pasar Kemis</option>
+      <option value="Rajeg">Rajeg</option>
+      <option value="Sepatan">Sepatan</option>
+      <option value="Sepatan Timur">Sepatan Timur</option>
+      <option value="Sindang Jaya">Sindang Jaya</option>
+      <option value="Solear">Solear</option>
+      <option value="Sukadiri">Sukadiri</option>
+      <option value="Sukamulya">Sukamulya</option>
+      <option value="Teluknaga">Teluknaga</option>
+      <option value="Tigaraksa">Tigaraksa</option>
+    </select>
+
+    <select id="rekap-filter-bulan" onchange="applyRekapTableFilters()"
+      class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+      <option value="all">Semua Bulan</option>
+      <option value="01">Januari</option>
+      <option value="02">Februari</option>
+      <option value="03">Maret</option>
+      <option value="04">April</option>
+      <option value="05">Mei</option>
+      <option value="06">Juni</option>
+      <option value="07">Juli</option>
+      <option value="08">Agustus</option>
+      <option value="09">September</option>
+      <option value="10">Oktober</option>
+      <option value="11">November</option>
+      <option value="12">Desember</option>
+    </select>
+
+    <button type="button" onclick="exportRekapExcel()"
+      class="px-3.5 py-2 text-sm font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800">
+      Unduh Excel
+    </button>
+    <button type="button" onclick="openOfficialPdfReport()"
+      class="px-3.5 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700">
+      Cetak PDF
+    </button>
+    <button type="button" onclick="triggerImportCsv()"
+      class="px-3.5 py-2 text-sm font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700">
+      Import Data CSV
+    </button>
+  </div>
+</div>
+
+
+          <div class="overflow-x-auto max-h-[540px] rounded-xl border border-slate-200">
+            <table id="table-rekap-tpk" class="w-full text-xs text-center border-collapse min-w-[2380px]">
+              <thead class="sticky top-0 z-10 text-white font-semibold">
+                <tr class="bg-[#14532d]">
+                  <th rowspan="2" class="border border-emerald-900 px-3 py-2.5 text-left">Wilayah/Kecamatan</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">Jumlah Sasaran KRS</th>
+                  <th colspan="2" class="border border-emerald-900 px-2 py-2">KRS Terdampingi</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">KRS Belum Terdampingi</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5 bg-[#0f4c3a]">JUMLAH PUS</th>
+                  <th colspan="5" class="border border-emerald-900 px-2 py-2">JENIS SASARAN</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">JUMLAH KRS INTERVENSI</th>
+                  <th colspan="6" class="border border-emerald-900 px-2 py-2">JENIS INTERVENSI</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">JUMLAH KRS RUJUKAN</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">JAMBAN TIDAK LAYAK</th>
+                  <th colspan="4" class="border border-emerald-900 px-2 py-2">INTERVENSI SANITASI JAMBAN</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">SUMBER AIR MINUM TIDAK LAYAK</th>
+                  <th colspan="4" class="border border-emerald-900 px-2 py-2">INTERVENSI SANITASI AIR MINUM</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">ASFR</th>
+                  <th colspan="4" class="border border-emerald-900 px-2 py-2">FAKTOR RISIKO (4T)</th>
+                  <th rowspan="2" class="border border-emerald-900 px-2.5 py-2.5">PUS TIDAK BER-KB</th>
+                  <th colspan="7" class="border border-emerald-900 px-2 py-2">ALAT KONTRASEPSI MODERN</th>
+                </tr>
+                <tr class="bg-[#166534] text-[11px]">
+                  <th class="border border-emerald-900 px-2 py-2">Data Baru</th>
+                  <th class="border border-emerald-900 px-2 py-2">Pendampingan</th>
+                  <th class="border border-emerald-900 px-2 py-2">CATIN</th>
+                  <th class="border border-emerald-900 px-2 py-2">BUMIL</th>
+                  <th class="border border-emerald-900 px-2 py-2">BUPAS</th>
+                  <th class="border border-emerald-900 px-2 py-2">BADUTA</th>
+                  <th class="border border-emerald-900 px-2 py-2">BALITA</th>
+                  <th class="border border-emerald-900 px-2 py-2">TIDAK MENERIMA</th>
+                  <th class="border border-emerald-900 px-2 py-2">Bimbingan perkawinan</th>
+                  <th class="border border-emerald-900 px-2 py-2">Bansos</th>
+                  <th class="border border-emerald-900 px-2 py-2">KIE</th>
+                  <th class="border border-emerald-900 px-2 py-2">PMT</th>
+                  <th class="border border-emerald-900 px-2 py-2">GENTING</th>
+                  <th class="border border-emerald-900 px-2 py-2">MANDIRI</th>
+                  <th class="border border-emerald-900 px-2 py-2">DANA DESA</th>
+                  <th class="border border-emerald-900 px-2 py-2">DANA KECAMATAN</th>
+                  <th class="border border-emerald-900 px-2 py-2">DINAS PERKIN</th>
+                  <th class="border border-emerald-900 px-2 py-2">MANDIRI</th>
+                  <th class="border border-emerald-900 px-2 py-2">DANA DESA</th>
+                  <th class="border border-emerald-900 px-2 py-2">DANA KECAMATAN</th>
+                  <th class="border border-emerald-900 px-2 py-2">DINAS PERKIN</th>
+                  <th class="border border-emerald-900 px-2 py-2">TERLALU MUDA</th>
+                  <th class="border border-emerald-900 px-2 py-2">TERLALU TUA</th>
+                  <th class="border border-emerald-900 px-2 py-2">TERLALU BANYAK</th>
+                  <th class="border border-emerald-900 px-2 py-2">TERLALU DEKAT</th>
+                  <th class="border border-emerald-900 px-2 py-2">MOW</th>
+                  <th class="border border-emerald-900 px-2 py-2">MOP</th>
+                  <th class="border border-emerald-900 px-2 py-2">IUD</th>
+                  <th class="border border-emerald-900 px-2 py-2">IMPLAN</th>
+                  <th class="border border-emerald-900 px-2 py-2">SUNTIK</th>
+                  <th class="border border-emerald-900 px-2 py-2">PIL</th>
+                  <th class="border border-emerald-900 px-2 py-2">KONDOM</th>
+                </tr>
+              </thead>
+              <tbody id="rekap-tpk-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="tab-content-form" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-6">
+        <div class="border-b border-slate-200 pb-3">
+          <h2 class="text-lg font-bold text-slate-900">Formulir Pendampingan Keluarga Berisiko Stunting (KRS)</h2>
+          <p class="text-xs text-slate-500">Struktur input selaras dengan kolom Spreadsheet DPPKB Kabupaten Tangerang.</p>
+        </div>
+
+        <form id="krs-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+          <input id="editing-record-id" type="hidden" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Pendampingan *</label><input id="tanggal" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan *</label><select id="kecamatan" required onchange="populateDesaDropdown()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Desa / Kelurahan *</label><select id="desa" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select></div>
+            <div>
+              <label for="jenis_pendampingan" class="block text-sm font-medium text-slate-700 mb-1">
+  Jenis Pendampingan
+</label>
+<select id="jenis_pendampingan" name="jenis_pendampingan"
+  class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+  <option value="Data baru">Data baru</option>
+  <option value="Masa pendampingan">Masa pendampingan</option>
+</select>
+
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pendampingan Ke-</label><input id="pendampingan-ke" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Status Pendampingan</label>
+              <select id="status-pendampingan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <option value="Terlaksana">Terlaksana</option>
+                <option value="Tertunda">Tertunda</option>
+                <option value="Menolak">Menolak</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">No. TPK</label><input id="no-tpk" type="text" placeholder="Contoh: TPK-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama TPK / Kader *</label><input id="nama-kader" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Keluarga *</label><input id="nama-kk" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Sasaran</label><input id="nama-sasaran" type="text" placeholder="Kosongkan jika sama dengan KK" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">NIK *</label>
+              <input id="nik-kk" type="text" inputmode="numeric" pattern="\d{16}" maxlength="16" required
+                oninput="checkNikDuplicateLive()" onblur="checkNikDuplicateLive()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <p id="nik-dup-warning" class="hidden mt-1 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5"></p>
+            </div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">No. HP Sasaran</label><input id="no-hp-sasaran" type="tel" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap *</label><input id="alamat" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nama Ibu</label><input id="nama-ibu" type="text" placeholder="Nama ibu kandung / ibu sasaran" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="text-sm font-bold text-slate-800">Kategori Sasaran & KB</span>
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="inline-flex items-center gap-2 text-sm font-medium"><input id="is-pus" type="checkbox" class="rounded text-purple-700" /> Status PUS</label>
+                <label class="inline-flex items-center gap-2 text-sm font-medium"><input id="pus-tidak-ber-kb" type="checkbox" class="rounded text-rose-700" /> PUS Tidak Ber-KB</label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border text-sm"><input type="checkbox" id="cat-catin" onchange="toggleSubForms()" /> Catin</label>
+              <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border text-sm"><input type="checkbox" id="cat-bumil" onchange="toggleSubForms()" /> Bumil</label>
+              <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border text-sm"><input type="checkbox" id="cat-bupas" onchange="toggleSubForms()" /> Bupas / Nifas</label>
+              <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border text-sm"><input type="checkbox" id="cat-baduta" onchange="toggleSubForms()" /> Baduta</label>
+              <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-lg border text-sm"><input type="checkbox" id="cat-balita" onchange="toggleSubForms()" /> Balita</label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">Alat Kontrasepsi Modern</label>
+                <select id="alat-kontrasepsi" class="w-full px-3 py-2 rounded-lg border text-sm bg-white">
+                  <option value="">Tidak memakai / Belum tercatat</option>
+                  <option value="MOW">MOW</option><option value="MOP">MOP</option><option value="IUD">IUD</option>
+                  <option value="IMPLAN">IMPLAN</option><option value="SUNTIK">SUNTIK</option><option value="PIL">PIL</option>
+                  <option value="KONDOM">KONDOM</option>
+                </select>
+              </div>
+              <div><label class="block text-xs text-slate-500 mb-1">Jarak Anak (tahun)</label><input id="jarak-anak-tahun" type="number" step="0.1" min="0" placeholder="Contoh: 1.5" class="w-full px-3 py-2 rounded-lg border text-sm bg-white" /></div>
+              <div>
+                <label class="block text-xs text-slate-500 mb-1">Faktor Risiko (4T)</label>
+                <select id="faktor-4t" class="w-full px-3 py-2 rounded-lg border text-sm bg-white">
+                  <option value="">Tidak ada / Otomatis dari usia</option>
+                  <option value="TERLALU MUDA">TERLALU MUDA</option><option value="TERLALU TUA">TERLALU TUA</option>
+                  <option value="TERLALU BANYAK">TERLALU BANYAK</option><option value="TERLALU DEKAT">TERLALU DEKAT</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="subform-catin" class="hidden bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="catin-pria-nama" type="text" placeholder="Nama Catin Pria" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="catin-pria-nik" type="text" maxlength="16" placeholder="NIK Pria" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="catin-pria-alamat" type="text" placeholder="Alamat Pria" class="px-3 py-2 rounded-lg border text-sm" />
+              <select id="catin-pria-rokok" class="px-3 py-2 rounded-lg border text-sm"><option value="Tidak">Terpapar Rokok: Tidak</option><option value="Ya">Terpapar Rokok: Ya</option></select>
+            </div>
+
+            <div id="subform-bumil" class="hidden bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <input id="bumil-hamil-ke" type="number" min="1" placeholder="Hamil Ke" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-usia" type="number" min="10" max="60" placeholder="Usia Ibu (tahun)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-tfu" type="number" step="0.1" placeholder="TFU (cm)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-usia-kehamilan" type="number" placeholder="Usia Kehamilan (minggu)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-bb" type="number" step="0.1" placeholder="BB (kg)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-tb" type="number" step="0.1" placeholder="TB (cm)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-lila" type="number" step="0.1" placeholder="LiLA (cm)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bumil-hb" type="number" step="0.1" placeholder="HB (g/dL)" class="px-3 py-2 rounded-lg border text-sm" />
+              <select id="bumil-bpjs" class="px-3 py-2 rounded-lg border text-sm"><option value="Ya">BPJS Kesehatan: Ya</option><option value="Tidak">BPJS Kesehatan: Tidak</option></select>
+            </div>
+
+            <div id="subform-bupas" class="hidden bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              <input id="bupas-anak-ke" type="number" min="1" placeholder="Nifas Anak Ke" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bupas-tgl-persalinan" type="date" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bupas-tempat" type="text" placeholder="Tempat Persalinan" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bupas-pertolongan" type="text" placeholder="Penolong Persalinan" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bupas-bb" type="number" step="0.1" placeholder="BB Nifas (kg)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bupas-tb" type="number" step="0.1" placeholder="TB Nifas (cm)" class="px-3 py-2 rounded-lg border text-sm" />
+              <input id="bupas-hb" type="number" step="0.1" placeholder="HB Nifas (g/dL)" class="px-3 py-2 rounded-lg border text-sm" />
+            </div>
+
+            <div id="subform-anak" class="hidden bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div><label class="block text-xs text-slate-500 mb-1">Tanggal Lahir</label><input id="anak-tgl-lahir" type="date" onchange="hitungUsiaAnak()" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">Usia Saat Diukur (bulan)</label><input id="anak-usia-ukur" type="number" placeholder="Otomatis" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">BB Lahir (kg)</label><input id="anak-bb-lahir" type="number" step="0.01" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">TB Lahir (cm)</label><input id="anak-tb-lahir" type="number" step="0.1" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">LK Lahir (cm)</label><input id="anak-lk-lahir" type="number" step="0.1" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">BB Saat Diukur (kg)</label><input id="anak-bb-ukur" type="number" step="0.01" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">TB Saat Diukur (cm)</label><input id="anak-tb-ukur" type="number" step="0.1" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+              <div><label class="block text-xs text-slate-500 mb-1">LK Saat Diukur (cm)</label><input id="anak-lk-ukur" type="number" step="0.1" class="w-full px-3 py-2 rounded-lg border text-sm" /></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+              <div class="text-sm font-bold text-slate-800">Air Minum & Jamban</div>
+              <select id="air-minum" onchange="syncSanitasiFlags()" class="w-full px-3 py-2 rounded-lg border text-sm bg-white">
+                <option value="">-- Pilih sumber air minum --</option>
+                <option value="Air Ledeng / PDAM / Perpipaan Layak">Air Ledeng / PDAM / Perpipaan Layak</option>
+                <option value="Air Kemasan / Isi Ulang Layak">Air Kemasan / Isi Ulang Layak</option>
+                <option value="Sumur Bor / Pompa Layak">Sumur Bor / Pompa Layak</option>
+                <option value="Sumur Gali Terlindungi">Sumur Gali Terlindungi</option>
+                <option value="Sumur Gali Tidak Terlindungi">Sumur Gali Tidak Terlindungi</option>
+                <option value="Mata Air Tidak Terlindungi">Mata Air Tidak Terlindungi</option>
+                <option value="Air Sungai / Danau / Waduk">Air Sungai / Danau / Waduk</option>
+                <option value="Air Hujan / Penampungan Tidak Layak">Air Hujan / Penampungan Tidak Layak</option>
+                <option value="Lainnya (Tidak Layak)">Lainnya (Tidak Layak)</option>
+              </select>
+              <label class="flex items-center gap-2 text-sm"><input id="ind-air" type="checkbox" /> Sumber air minum tidak layak</label>
+
+              <select id="jamban" onchange="syncSanitasiFlags()" class="w-full px-3 py-2 rounded-lg border text-sm bg-white">
+                <option value="">-- Pilih jenis jamban --</option>
+                <option value="Leher Angsa + Septik Tank Layak">Leher Angsa + Septik Tank Layak</option>
+                <option value="Leher Angsa + IPAL Komunal">Leher Angsa + IPAL Komunal</option>
+                <option value="Leher Angsa Tanpa Septik Tank (Cubluk/Lubang)">Leher Angsa Tanpa Septik Tank (Cubluk/Lubang)</option>
+                <option value="Plengsengan / Cemplung">Plengsengan / Cemplung</option>
+                <option value="Menumpang Jamban Tetangga / MCK">Menumpang Jamban Tetangga / MCK</option>
+                <option value="BABS (Buang Air Besar Sembarangan)">BABS (Buang Air Besar Sembarangan)</option>
+                <option value="Lainnya (Tidak Layak)">Lainnya (Tidak Layak)</option>
+              </select>
+              <label class="flex items-center gap-2 text-sm"><input id="ind-jamban" type="checkbox" /> Jamban tidak layak</label>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+              <div class="text-sm font-bold text-slate-800">Intervensi</div>
+              <select id="sumber-intervensi" class="w-full px-3 py-2 rounded-lg border text-sm bg-white">
+                <option value="">Sumber intervensi sanitasi (opsional)</option>
+                <option value="MANDIRI">MANDIRI</option>
+                <option value="DANA DESA">DANA DESA</option>
+                <option value="DANA KECAMATAN">DANA KECAMATAN</option>
+                <option value="DINAS PERKIN">DINAS PERKIN</option>
+              </select>
+              <select id="jenis-intervensi" onchange="syncIntervensiFlag()" class="w-full px-3 py-2 rounded-lg border text-sm bg-white">
+                <option value="">-- Pilih jenis intervensi --</option>
+                <option value="TIDAK MENERIMA">TIDAK MENERIMA</option>
+                <option value="PMT">PMT (Pemberian Makanan Tambahan)</option>
+                <option value="MBG">MBG (Makan Bergizi Gratis)</option>
+                <option value="Bansos">Bansos (PKH / BPNT / Sembako)</option>
+                <option value="KIE">KIE (Komunikasi, Informasi & Edukasi)</option>
+                <option value="Bimbingan Perkawinan">Bimbingan Perkawinan</option>
+                <option value="GENTING">GENTING (Gerakan Orang Tua Asuh Cegah Stunting)</option>
+                <option value="Rujukan">Rujukan (Puskesmas / RS / Spesialis)</option>
+                <option value="Sanitasi / Jamban / Air Bersih">Sanitasi / Jamban / Air Bersih</option>
+                <option value="Pelayanan KB / Kontrasepsi">Pelayanan KB / Kontrasepsi</option>
+              </select>
+              <label class="flex items-center gap-2 text-sm"><input id="ind-intervensi" type="checkbox" /> Sudah mendapat intervensi</label>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+              <label class="block text-sm font-bold text-slate-800">Foto Kegiatan & URL</label>
+              <input id="foto-input" type="file" accept="image/*" capture="environment" onchange="handleFotoFileChange(event)" class="w-full text-sm" />
+              <input id="foto-url" type="url" placeholder="URL foto kegiatan (opsional)" class="w-full px-3 py-2 rounded-lg border text-sm bg-white" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3">
+            <button type="reset" onclick="resetFotoBuffer(); document.getElementById('nik-dup-warning').classList.add('hidden');" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">Reset</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Pendampingan
+            </button>
+          </div>
+        </form>
+      </section>
+      <!-- TAB RIWAYAT -->
+      <section id="tab-content-history" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-slate-900">Pemutakhiran / Riwayat Pendampingan</h2>
+          <input id="search-history" type="text" oninput="renderHistoryTable()" placeholder="Cari NIK / Nama KK..." class="px-3 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase">
+                <th class="py-2.5 px-3">Tanggal</th>
+                <th class="py-2.5 px-3">Kecamatan / Desa</th>
+                <th class="py-2.5 px-3">Kepala Keluarga</th>
+                <th class="py-2.5 px-3">Sasaran</th>
+                <th class="py-2.5 px-3">Status Risiko</th>
+                <th class="py-2.5 px-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL LINK SPREADSHEET -->
+  <div id="modal-sync" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-lg font-bold text-slate-900">Pengaturan Google Apps Script Web App</h3>
+      <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeSyncModal()" class="px-4 py-2 rounded-xl border text-sm font-semibold">Batal</button>
+        <button type="button" onclick="saveSyncUrl()" class="px-4 py-2 rounded-xl bg-purple-700 text-white text-sm font-semibold">Simpan & Sinkron</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg no-print"></div>
+
+  <script>
+    const STORAGE_KEY = 'krs_tangerang_records_v1';
+    const SYNC_URL_KEY = 'krs_tangerang_gsheet_url';
+    const SESSION_KEY = 'krs_tangerang_session_v1';
+    const TARGET_CACHE_KEY = 'krs_tangerang_targets_v1';
+    const STRICT_BLOCK_DUPLICATE_NIK = true;
+
+    const INVALID_NIK_PATTERNS = new Set([
+      '0000000000000000', '9999999999999999', '1111111111111111', '1234567890123456'
+    ]);
+
+    let TARGET_SASARAN_KRS = {
+      "Balaraja": 2089, "Cikupa": 2870, "Cisauk": 1613, "Cisoka": 1997,
+      "Curug": 2772, "Gunung Kaler": 1499, "Jambe": 975, "Jayanti": 668,
+      "Kelapa Dua": 3387, "Kemiri": 960, "Kresek": 1397, "Kronjo": 775,
+      "Kosambi": 1122, "Legok": 1778, "Mauk": 1251, "Mekar Baru": 454,
+      "Pagedangan": 1595, "Pakuhaji": 2867, "Panongan": 2298, "Pasar Kemis": 2203,
+      "Rajeg": 5891, "Sepatan": 2712, "Sepatan Timur": 1620, "Sindang Jaya": 2230,
+      "Solear": 2035, "Sukadiri": 932, "Sukamulya": 1513, "Teluknaga": 3597,
+      "Tigaraksa": 3386
+    };
+
+    const DESA_BY_KEC = {
+      "Balaraja": ["Cangkudu", "Gembong", "Saga", "Sentul", "Sentul Jaya", "Sukamurni", "Talagasari", "Tobat", "Kelurahan Balaraja"],
+      "Cikupa": ["Bitung Jaya", "Bojong", "Budi Mulya", "Cibadak", "Cikupa", "Dukuh", "Pasir Gadung", "Pasir Jaya", "Sukadamai", "Sukanagara", "Talaga", "Talagasari", "Kelurahan Bunder", "Kelurahan Sukamulya"],
+      "Cisauk": ["Cibogo", "Dangdang", "Mekar Wangi", "Sampora", "Suradita", "Kelurahan Cisauk"],
+      "Cisoka": ["Bojong Loa", "Carenang", "Caringin", "Cempaka", "Cibugel", "Cisoka", "Jeungjing", "Karangharja", "Selapajan", "Sukatani"],
+      "Curug": ["Cukanggalih", "Curug Wetan", "Kadu", "Kadu Jaya", "Kelurahan Binong", "Kelurahan Curug Kulon", "Kelurahan Sukabakti"],
+      "Gunung Kaler": ["Cibetok", "Cipaeh", "Gunung Kaler", "Kandawati", "Kedung", "Onyam", "Rancagede", "Sidoko", "Tamiang"],
+      "Jambe": ["Ancol Pasir", "Daru", "Jambe", "Kutruk", "Mekarsari", "Pasir Barat", "Ranca Buaya", "Sukamanah", "Taban", "Tipar Raya"],
+      "Jayanti": ["Cikande", "Dangdeur", "Jayanti", "Pabuaran", "Pangkat", "Pasir Gintung", "Pasir Muncang", "Sumurbandung"],
+      "Kelapa Dua": ["Curug Sangereng", "Kelurahan Bencongan", "Kelurahan Bencongan Indah", "Kelurahan Bojong Nangka", "Kelurahan Kelapa Dua", "Kelurahan Pakulonan Barat"],
+      "Kemiri": ["Karang Anyar", "Kemiri", "Klebet", "Legok Suka Maju", "Lontar", "Patramanggala", "Ranca Labuh"],
+      "Kresek": ["Jengkol", "Kemuning", "Koper", "Kresek", "Pasir Ampo", "Patrasana", "Rancailat", "Renged", "Talok"],
+      "Kronjo": ["Bakung", "Blukbuk", "Cirumpak", "Kronjo", "Muncung", "Pagedangan Ilir", "Pagedangan Udik", "Pagenjahan", "Pasilian", "Pasir"],
+      "Kosambi": ["Belimbing", "Cengklong", "Jati Mulya", "Kosambi Timur", "Rawa Burung", "Rawa Rengas", "Salembaran Jati", "Kelurahan Dadap", "Kelurahan Kosambi Barat", "Kelurahan Salembaran Jaya"],
+      "Legok": ["Babat", "Bojongkamal", "Caringin", "Ciangir", "Cirarab", "Kemuning", "Legok", "Palasari", "Rancagong", "Serdang Wetan"],
+      "Mauk": ["Banyu Asih", "Gunung Sari", "Jatiwaringin", "Kedung Dalem", "Ketapang", "Marga Mulya", "Mauk Barat", "Sasak", "Tanjung Anom", "Tegal Kunir Kidul", "Tegal Kunir Lor", "Kelurahan Mauk Timur"],
+      "Mekar Baru": ["Cijeruk", "Gandaria", "Jenggot", "Kedaung", "Klutuk", "Kosambi Dalam", "Mekarbaru", "Waliwis"],
+      "Pagedangan": ["Cicalengka", "Cihuni", "Cijantra", "Jatake", "Kadu Sirung", "Karang Tengah", "Lengkong Kulon", "Malang Nengah", "Pagedangan", "Situ Gadung", "Kelurahan Medang"],
+      "Pakuhaji": ["Buaran Bambu", "Buaran Mangga", "Bunisari", "Gaga", "Kalibaru", "Kiara Payung", "Kohod", "Kramat", "Laksana", "Paku Alam", "Rawa Boni", "Sukawali", "Surya Bahari"],
+      "Panongan": ["Ciakar", "Mekar Jaya", "Panongan", "Peusar", "Ranca Iyuh", "Ranca Kalapa", "Serdang Kulon", "Kelurahan Mekar Bakti"],
+      "Pasar Kemis": ["Gelam Jaya", "Pangadegan", "Pasar Kemis", "Suka Asih", "Sukamantri", "Kelurahan Kuta Baru", "Kelurahan Kutabumi", "Kelurahan Kuta Jaya", "Kelurahan Sindangsari"],
+      "Rajeg": ["Daon", "Jambu Karya", "Lembang Sari", "Mekarsari", "Pangarengan", "Rajeg", "Rajeg Mulya", "Ranca Bango", "Sukamanah", "Sukasari", "Tanjakan", "Tanjakan Mekar", "Kelurahan Sukatani"],
+      "Sepatan": ["Karet", "Kayu Agung", "Kayu Bongkok", "Mekar Jaya", "Pisangan Jaya", "Pondok Jaya", "Sarakan", "Kelurahan Sepatan"],
+      "Sepatan Timur": ["Gempol Sari", "Jati Mulya", "Kampung Kelor", "Kedaung Barat", "Lebak Wangi", "Pondok Kelor", "Sangiang", "Tanah Merah"],
+      "Sindang Jaya": ["Badak Anom", "Sindangasih", "Sindang Jaya", "Sindangpanon", "Sindangsono", "Sukaharja", "Wanakerta"],
+      "Solear": ["Cikareo", "Cikasungka", "Cikuya", "Cireundeu", "Munjul", "Pasanggrahan", "Solear"],
+      "Sukadiri": ["Buaran Jati", "Gintung", "Karang Serang", "Kosambi", "Mekar Kondang", "Pekayon", "Rawa Kidang", "Sukadiri"],
+      "Sukamulya": ["Benda", "Bunar", "Buniayu", "Kaliasin", "Kubang", "Merak", "Parahu", "Sukamulya"],
+      "Teluknaga": ["Babakan Asem", "Bojong Renged", "Kampung Besar", "Kampung Melayu Barat", "Kampung Melayu Timur", "Keboncau", "Lemo", "Muara", "Pangkalan", "Tanjung Burung", "Tanjung Pasir", "Tegal Angus", "Teluknaga"],
+      "Tigaraksa": ["Bantar Panjang", "Cileles", "Cisereh", "Margasari", "Matagara", "Pasir Bolang", "Pasir Nangka", "Pematang", "Pete", "Sodong", "Tapos", "Tegalsari", "Kelurahan Kadu Agung", "Kelurahan Tigaraksa"]
+    };
+
+    const KEC_CODES = [
+      ["360301", "Balaraja"], ["360302", "Jayanti"], ["360303", "Tigaraksa"], ["360304", "Jambe"],
+      ["360305", "Cisoka"], ["360306", "Kresek"], ["360307", "Kronjo"], ["360308", "Mauk"],
+      ["360309", "Kemiri"], ["360310", "Sukadiri"], ["360311", "Rajeg"], ["360312", "Pasar Kemis"],
+      ["360313", "Teluknaga"], ["360314", "Kosambi"], ["360315", "Pakuhaji"], ["360316", "Sepatan"],
+      ["360317", "Curug"], ["360318", "Cikupa"], ["360319", "Panongan"], ["360320", "Legok"],
+      ["360322", "Pagedangan"], ["360323", "Cisauk"], ["360328", "Kelapa Dua"], ["360329", "Sindang Jaya"],
+      ["360330", "Sepatan Timur"], ["360331", "Solear"], ["360332", "Gunung Kaler"], ["360333", "Mekar Baru"],
+      ["360334", "Sukamulya"]
+    ];
+
+    const USERS = {
+      "ADMIN_DPPKB": { pass: "admin123", role: "admin", kecamatan: "ALL", nama: "Admin DPPKB Kabupaten Tangerang" }
+    };
+    KEC_CODES.forEach(([code, kec]) => {
+      const slug = kec.toUpperCase().replace(/\s+/g, "");
+      const passSlug = kec.toLowerCase().replace(/\s+/g, "") + "123";
+      USERS[`${code}_${slug}`] = { pass: passSlug, role: "kader", kecamatan: kec, nama: `Kader TPK ${kec}` };
+    });
+
+    const REKAP_HEADERS = [
+      'Tanggal', 'Wilayah/Kecamatan', 'Jumlah Sasaran KRS', 'Data Baru', 'Pendampingan',
+      'KRS Belum Terdampingi', 'JUMLAH PUS', 'CATIN', 'BUMIL', 'BUPAS', 'BADUTA', 'BALITA',
+      'JUMLAH KRS INTERVENSI', 'TIDAK MENERIMA', 'Bimbingan perkawinan', 'Bansos',
+      'KIE', 'PMT', 'GENTING', 'JUMLAH KRS RUJUKAN',
+      'JAMBAN TIDAK LAYAK', 'Sanitasi Jamban - MANDIRI', 'Sanitasi Jamban - DANA DESA',
+      'Sanitasi Jamban - DANA KECAMATAN', 'Sanitasi Jamban - DINAS PERKIN',
+      'SUMBER AIR MINUM TIDAK LAYAK', 'Sanitasi Air - MANDIRI', 'Sanitasi Air - DANA DESA',
+      'Sanitasi Air - DANA KECAMATAN', 'Sanitasi Air - DINAS PERKIN',
+      'ASFR', '4T - TERLALU MUDA', '4T - TERLALU TUA', '4T - TERLALU BANYAK', '4T - TERLALU DEKAT',
+      'PUS TIDAK BER-KB', 'MOW', 'MOP', 'IUD', 'IMPLAN', 'SUNTIK', 'PIL', 'KONDOM'
+    ];
+
+    let currentUser = null, adminWorkspaceOpen = false, fotoBase64Buffer = '', lastRekapRows = [];
+    let chartWilayah = null, chartIndikator = null, pollTimer = null;
+
+    const val = (id) => (document.getElementById(id)?.value ?? '').toString().trim();
+
+    function normalizeNikDigits(raw) { return String(raw ?? '').replace(/\D+/g, ''); }
+    function validateNikInput(rawNik) {
+      const digits = normalizeNikDigits(rawNik);
+      if (!digits) return { valid: false, nik: '', reason: 'NIK wajib diisi dan tidak boleh kosong.' };
+      if (!/^\d{16}$/.test(digits)) return { valid: false, nik: digits, reason: 'NIK harus tepat 16 digit angka.' };
+      if (INVALID_NIK_PATTERNS.has(digits) || /^(\d)\1{15}$/.test(digits)) {
+        return { valid: false, nik: digits, reason: 'NIK tidak valid (dummy/pola berulang seperti 9999999999999999 ditolak).' };
+      }
+      return { valid: true, nik: digits, reason: '' };
+    }
+
+    function findDuplicateNikRecords(nikDigits, excludeId = '') {
+      const clean = normalizeNikDigits(nikDigits);
+      if (clean.length !== 16) return [];
+      return getRecords().filter(r => {
+        if (excludeId && String(r.id) === String(excludeId)) return false;
+        return normalizeNikDigits(r.nik || r.nikKk || '') === clean;
+      });
+    }
+
+    function checkNikDuplicateLive(excludeId = '') {
+      const inputEl = document.getElementById('nik-kk');
+      const warnEl = document.getElementById('nik-dup-warning');
+      if (!inputEl || !warnEl) return [];
+      const digits = normalizeNikDigits(inputEl.value);
+      if (digits.length !== 16) { warnEl.classList.add('hidden'); return []; }
+      const matches = findDuplicateNikRecords(digits, excludeId || val('editing-record-id'));
+      if (!matches.length) { warnEl.classList.add('hidden'); return []; }
+      const sample = matches[0];
+      const info = `${matches.length} data sebelumnya (terakhir: ${sample.tanggal || '-'} • ${sample.kecamatan || '-'} • ${sample.nama_kepala_keluarga || '-'}).`;
+      warnEl.textContent = STRICT_BLOCK_DUPLICATE_NIK ? `Diblokir: NIK sudah terdaftar (${info})` : `Peringatan: NIK sudah terdaftar (${info})`;
+      warnEl.classList.remove('hidden');
+      return matches;
+    }
+
+    function syncSanitasiFlags() {
+      const airVal = val('air-minum').toLowerCase();
+      const jambanVal = val('jamban').toLowerCase();
+      const airInd = document.getElementById('ind-air');
+      const jambanInd = document.getElementById('ind-jamban');
+      if (airInd && airVal) airInd.checked = airVal.includes('tidak layak') || airVal.includes('tidak terlindungi') || airVal.includes('sungai');
+      if (jambanInd && jambanVal) jambanInd.checked = jambanVal.includes('tidak layak') || jambanVal.includes('tanpa septik') || jambanVal.includes('cemplung') || jambanVal.includes('babs');
+    }
+
+    function syncIntervensiFlag() {
+      const jenis = val('jenis-intervensi').toUpperCase();
+      const cb = document.getElementById('ind-intervensi');
+      if (cb) cb.checked = Boolean(jenis && jenis !== 'TIDAK MENERIMA');
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-lg no-print ${type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function setSyncBadge(text, isLive = false) {
+      const el = document.getElementById('sync-status-badge');
+      if (!el) return;
+      el.innerHTML = `<i data-lucide="${isLive ? 'check-circle-2' : 'database'}" class="w-3 h-3"></i> ${text}`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function readSessionStorage() { try { return localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY); } catch (_) { return null; } }
+    function writeSessionStorage(v) { try { localStorage.setItem(SESSION_KEY, v); sessionStorage.setItem(SESSION_KEY, v); } catch (_) {} }
+    function clearSessionStorage() { try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (_) {} }
+
+    function setLoginRole(role) {
+      const kBtn = document.getElementById('role-kader'), aBtn = document.getElementById('role-admin');
+      if (role === 'admin') {
+        aBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold bg-white text-purple-900 shadow-sm flex items-center justify-center gap-1.5';
+        kBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold text-purple-800/70 flex items-center justify-center gap-1.5';
+        document.getElementById('login-username').value = 'ADMIN_DPPKB';
+      } else {
+        kBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold bg-white text-purple-900 shadow-sm flex items-center justify-center gap-1.5';
+        aBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold text-purple-800/70 flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('login-password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function resetFotoBuffer() { fotoBase64Buffer = ''; }
+    function handleFotoFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) { fotoBase64Buffer = ''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1024, scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          fotoBase64Buffer = canvas.toDataURL('image/jpeg', 0.78);
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncWorkspaceVisibility() {
+      const adminDash = document.getElementById('admin-dashboard'), formSection = document.getElementById('tab-content-form');
+      const historySection = document.getElementById('tab-content-history'), desktopNav = document.querySelector('.app-nav-bar');
+      const toggleBtn = document.getElementById('btn-toggle-admin-workspace');
+      document.body.classList.remove('role-admin', 'role-kader', 'admin-open-workspace');
+      if (!currentUser) return;
+      if (currentUser.role === 'admin') {
+        document.body.classList.add('role-admin');
+        if (adminWorkspaceOpen) document.body.classList.add('admin-open-workspace');
+        adminDash.classList.remove('hidden');
+        if (adminWorkspaceOpen) {
+          if (desktopNav) desktopNav.classList.remove('hidden');
+          const activeIsHistory = document.getElementById('tab-history-desktop')?.dataset.active === 'true';
+          formSection.classList.toggle('hidden', activeIsHistory);
+          historySection.classList.toggle('hidden', !activeIsHistory);
+          if (toggleBtn) toggleBtn.textContent = 'Kembali ke Dashboard Admin';
+        } else {
+          if (desktopNav) desktopNav.classList.add('hidden');
+          formSection.classList.add('hidden'); historySection.classList.add('hidden');
+          if (toggleBtn) toggleBtn.textContent = 'Buka Form / Riwayat';
+        }
+      } else {
+        document.body.classList.add('role-kader'); adminDash.classList.add('hidden');
+        if (desktopNav) desktopNav.classList.remove('hidden');
+        const activeIsHistory = document.getElementById('tab-history-desktop')?.dataset.active === 'true';
+        formSection.classList.toggle('hidden', activeIsHistory); historySection.classList.toggle('hidden', !activeIsHistory);
+      }
+    }
+
+    function startPolling() { stopPolling(); pollTimer = setInterval(() => { if (currentUser && !document.hidden) pullFromGoogleSheet(false); }, 45000); }
+    function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+    function applyAuthenticatedSession(sessionUser, showWelcome = false) {
+      currentUser = sessionUser; adminWorkspaceOpen = false;
+      document.getElementById('view-login').classList.add('hidden');
+      const app = document.getElementById('view-app'); app.classList.remove('hidden'); app.classList.add('flex');
+      document.getElementById('header-user-badge').innerHTML = `<i data-lucide="user-check" class="w-3.5 h-3.5"></i> ${currentUser.nama}`;
+      const spBtn = document.getElementById('btn-header-spreadsheet');
+      if (currentUser.role === 'admin') {
+        spBtn.classList.remove('hidden'); spBtn.classList.add('inline-flex');
+        populateFilterKecamatan(); renderAdminDashboard();
+      } else {
+        spBtn.classList.add('hidden'); spBtn.classList.remove('inline-flex');
+        document.getElementById('kecamatan').value = currentUser.kecamatan; populateDesaDropdown(); switchTab('form');
+      }
+      document.getElementById('nama-kader').value = currentUser.nama;
+      syncWorkspaceVisibility(); renderHistoryTable();
+      if (window.lucide) lucide.createIcons();
+      if (showWelcome) showToast(`Selamat datang, ${currentUser.nama}!`, 'success');
+      pullFromGoogleSheet(false); startPolling();
+    }
+
+    function toggleAdminWorkspace() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      adminWorkspaceOpen = !adminWorkspaceOpen;
+      if (adminWorkspaceOpen && document.getElementById('tab-history-desktop')?.dataset.active !== 'true') switchTab('form');
+      syncWorkspaceVisibility();
+    }
+
+    function restoreSession() {
+      try {
+        const saved = JSON.parse(readSessionStorage() || 'null');
+        const u = saved?.username ? String(saved.username).trim().toUpperCase() : '';
+        if (!u || !USERS[u]) return false;
+        const meta = USERS[u];
+        applyAuthenticatedSession({ username: u, role: meta.role, kecamatan: meta.kecamatan, nama: meta.nama }, false);
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const u = val('login-username').toUpperCase(), p = document.getElementById('login-password').value, found = USERS[u];
+      if (!found || found.pass !== p) { showToast('Username atau Password salah!', 'error'); return; }
+      writeSessionStorage(JSON.stringify({ username: u, ts: Date.now() }));
+      applyAuthenticatedSession({ username: u, role: found.role, kecamatan: found.kecamatan, nama: found.nama }, true);
+    }
+
+    function handleLogout() {
+      stopPolling(); clearSessionStorage(); currentUser = null; adminWorkspaceOpen = false;
+      syncWorkspaceVisibility();
+      document.getElementById('view-app').classList.add('hidden'); document.getElementById('view-app').classList.remove('flex');
+      document.getElementById('view-login').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      const isForm = tab === 'form', formTab = document.getElementById('tab-form-desktop'), histTab = document.getElementById('tab-history-desktop');
+      if (formTab) { formTab.dataset.active = String(isForm); formTab.className = isForm ? 'px-4 py-2.5 text-sm font-semibold border-b-2 border-purple-800 text-purple-950 flex items-center gap-2' : 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-purple-800/75 hover:text-purple-950 flex items-center gap-2'; }
+      if (histTab) { histTab.dataset.active = String(!isForm); histTab.className = !isForm ? 'px-4 py-2.5 text-sm font-semibold border-b-2 border-purple-800 text-purple-950 flex items-center gap-2' : 'px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-purple-800/75 hover:text-purple-950 flex items-center gap-2'; }
+      if (currentUser?.role === 'admin') adminWorkspaceOpen = true;
+      syncWorkspaceVisibility();
+      if (!isForm) renderHistoryTable();
+    }
+
+    function populateKecamatanDropdowns() {
+      document.getElementById('kecamatan').innerHTML = Object.keys(TARGET_SASARAN_KRS).map(k => `<option value="${k}">${k}</option>`).join('');
+      populateDesaDropdown();
+    }
+    function populateDesaDropdown() {
+      document.getElementById('desa').innerHTML = (DESA_BY_KEC[document.getElementById('kecamatan').value] || []).map(d => `<option value="${d}">${d}</option>`).join('');
+    }
+    function populateFilterKecamatan() {
+      const sel = document.getElementById('filter-kecamatan'), prev = sel.value || 'all';
+      sel.innerHTML = '<option value="all">Semua Kecamatan</option>' + Object.keys(TARGET_SASARAN_KRS).map(k => `<option value="${k}">${k}</option>`).join('');
+      sel.value = prev; onFilterKecamatanChange();
+    }
+    function onFilterKecamatanChange() {
+      const kec = document.getElementById('filter-kecamatan').value, desaSel = document.getElementById('filter-desa');
+      desaSel.innerHTML = '<option value="all">Semua Desa/Kelurahan</option>' + (kec === 'all' ? [] : (DESA_BY_KEC[kec] || [])).map(d => `<option value="${d}">${d}</option>`).join('');
+      renderAdminDashboard();
+    }
+    function toggleSubForms() {
+      document.getElementById('subform-catin').classList.toggle('hidden', !document.getElementById('cat-catin').checked);
+      document.getElementById('subform-bumil').classList.toggle('hidden', !document.getElementById('cat-bumil').checked);
+      document.getElementById('subform-bupas').classList.toggle('hidden', !document.getElementById('cat-bupas').checked);
+      document.getElementById('subform-anak').classList.toggle('hidden', !(document.getElementById('cat-baduta').checked || document.getElementById('cat-balita').checked));
+    }
+    function hitungUsiaAnak() {
+      const lahir = val('anak-tgl-lahir'), ukur = val('tanggal') || new Date().toISOString().slice(0, 10);
+      if (!lahir) return;
+      const d1 = new Date(lahir), d2 = new Date(ukur);
+      document.getElementById('anak-usia-ukur').value = Math.max(0, (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth()));
+    }
+
+    function getRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { return []; } }
+    function saveRecords(records) { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }
+
+    function computeIndicators(payload) {
+      const usiaIbu = Number(payload.bumil_usia || 0), lila = Number(payload.bumil_lila), hb = Number(payload.bumil_hb), tbUkur = Number(payload.balita_tb_ukur);
+      const ind_asfr = (payload.categories.bumil && usiaIbu > 0 && usiaIbu < 20) || (payload.catin_pria_rokok === 'Ya');
+      const ind_kek = (payload.categories.bumil && !Number.isNaN(lila) && lila > 0 && lila < 23.5) || (payload.categories.bumil && !Number.isNaN(hb) && hb > 0 && hb < 11);
+      const ind_stunting = ((payload.categories.baduta || payload.categories.balita) && !Number.isNaN(tbUkur) && tbUkur > 0 && tbUkur < 65) || payload.indAir || payload.indJamban;
+      const isRisk = ind_asfr || ind_kek || ind_stunting;
+      const reasons = [];
+      if (ind_asfr) reasons.push('ASFR/Rokok'); if (ind_kek) reasons.push('KEK/Anemia'); if (ind_stunting) reasons.push('Stunting/Sanitasi');
+      return { ind_asfr, ind_kek, ind_stunting, isRisk, alasanRisiko: reasons.join(', ') };
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const nikCheck = validateNikInput(document.getElementById('nik-kk')?.value);
+      if (!nikCheck.valid) { showToast(nikCheck.reason, 'error'); document.getElementById('nik-kk')?.focus(); return; }
+
+      const editingId = val('editing-record-id');
+      const dupMatches = checkNikDuplicateLive(editingId);
+      if (dupMatches.length > 0) {
+        const sample = dupMatches[0];
+        const ringkasan = `NIK ${nikCheck.nik} sudah terdaftar (${dupMatches.length}x, terakhir ${sample.tanggal || '-'} di ${sample.kecamatan || '-'}).`;
+        if (STRICT_BLOCK_DUPLICATE_NIK) { showToast(`Diblokir: ${ringkasan}`, 'error'); document.getElementById('nik-kk')?.focus(); return; }
+        if (!confirm(`Peringatan Duplikat NIK!\n${ringkasan}\n\nLanjutkan simpan?`)) { document.getElementById('nik-kk')?.focus(); return; }
+      }
+
+      const categories = {
+        catin: document.getElementById('cat-catin').checked, bumil: document.getElementById('cat-bumil').checked,
+        bupas: document.getElementById('cat-bupas').checked, baduta: document.getElementById('cat-baduta').checked,
+        balita: document.getElementById('cat-balita').checked
+      };
+      const isPus = document.getElementById('is-pus').checked;
+      const jarakRaw = val('jarak-anak-tahun');
+
+      const payload = {
+        id: editingId || ('KRS-' + Date.now()),
+        tanggal: val('tanggal'), kecamatan: val('kecamatan'), desa: val('desa'),
+        jenis_pendampingan: val('jenis-pendampingan'), pendampingan_ke: Number(val('pendampingan-ke') || 1),
+        status_pendampingan: val('status-pendampingan'), no_tpk: val('no-tpk'),
+        nama_tpk: val('nama-kader'), namaKader: val('nama-kader'),
+        sasaran: Object.entries(categories).filter(([, v]) => v).map(([k]) => k.toUpperCase()).join(', ') || 'UMUM',
+        status_pus: isPus ? 'Ya' : 'Tidak', isPus,
+        pus_tidak_ber_kb: document.getElementById('pus-tidak-ber-kb').checked,
+        alat_kontrasepsi: val('alat-kontrasepsi'),
+        jarak_anak_tahun: jarakRaw === '' ? '' : Number(jarakRaw), faktor_4t: val('faktor-4t'),
+        nama_kepala_keluarga: val('nama-kk'), namaKk: val('nama-kk'),
+        nama_sasaran: val('nama-sasaran') || val('nama-kk'),
+        nik: nikCheck.nik, nikKk: nikCheck.nik,
+        no_hp_sasaran: val('no-hp-sasaran'), alamat_lengkap: val('alamat'), alamat: val('alamat'), nama_ibu: val('nama-ibu'),
+        categories, indAir: document.getElementById('ind-air').checked, indJamban: document.getElementById('ind-jamban').checked,
+        sudahIntervensi: document.getElementById('ind-intervensi').checked,
+        air_minum: val('air-minum'), status_air: document.getElementById('ind-air').checked ? 'Tidak Layak' : 'Layak',
+        jamban: val('jamban'), status_jamban: document.getElementById('ind-jamban').checked ? 'Tidak Layak' : 'Layak',
+        sumber_intervensi: val('sumber-intervensi'), jenis_intervensi: val('jenis-intervensi'),
+        foto_kegiatan_url: val('foto-url'), fotoKegiatan: fotoBase64Buffer || val('foto-url'), foto_base64: fotoBase64Buffer,
+        catin_pria_nama: val('catin-pria-nama'), catin_pria_nik: normalizeNikDigits(val('catin-pria-nik')),
+        catin_pria_alamat: val('catin-pria-alamat'), catin_pria_rokok: val('catin-pria-rokok'),
+        bumil_hamil_ke: val('bumil-hamil-ke'), bumil_usia: val('bumil-usia'), bumil_tfu: val('bumil-tfu'),
+        bumil_usia_kehamilan: val('bumil-usia-kehamilan'), bumil_bb: val('bumil-bb'), bumil_tb: val('bumil-tb'),
+        bumil_lila: val('bumil-lila'), bumil_hb: val('bumil-hb'), bumil_bpjs: val('bumil-bpjs'),
+        nifas_anak_ke: val('bupas-anak-ke'), nifas_tgl_persalinan: val('bupas-tgl-persalinan'),
+        nifas_tempat_persalinan: val('bupas-tempat'), nifas_penolong: val('bupas-pertolongan'),
+        nifas_bb: val('bupas-bb'), nifas_tb: val('bupas-tb'), nifas_hb: val('bupas-hb'),
+        balita_tgl_lahir: val('anak-tgl-lahir'), balita_usia_ukur: val('anak-usia-ukur'),
+        balita_bb_lahir: val('anak-bb-lahir'), balita_tb_lahir: val('anak-tb-lahir'), balita_lk_lahir: val('anak-lk-lahir'),
+        balita_bb_ukur: val('anak-bb-ukur'), balita_tb_ukur: val('anak-tb-ukur'), balita_lk_ukur: val('anak-lk-ukur')
+      };
+
+      const calc = computeIndicators(payload);
+      const record = { ...payload, ...calc, ind: { asfr: calc.ind_asfr, kek: calc.ind_kek, stunting: calc.ind_stunting }, status_risiko: calc.isRisk ? 'Berisiko' : 'Tidak Berisiko', alasan_risiko: calc.alasanRisiko };
+
+      const records = getRecords().filter(r => r.id !== record.id);
+      records.unshift(record);
+      saveRecords(records);
+      syncToGoogleSheet({ action: 'upsert', records: [record] });
+
+      showToast('Data pendampingan tersimpan!', 'success');
+      e.target.reset(); document.getElementById('editing-record-id').value = '';
+      document.getElementById('nik-dup-warning').classList.add('hidden');
+      resetFotoBuffer(); document.getElementById('tanggal').value = new Date().toISOString().slice(0, 10);
+      if (currentUser?.role === 'kader') { document.getElementById('kecamatan').value = currentUser.kecamatan; populateDesaDropdown(); }
+      document.getElementById('nama-kader').value = currentUser?.nama || '';
+      toggleSubForms(); renderHistoryTable();
+      if (currentUser?.role === 'admin') renderAdminDashboard();
+    }
+
+    function syncToGoogleSheet(bodyObj) {
+      const url = localStorage.getItem(SYNC_URL_KEY);
+      if (!url) return;
+      setSyncBadge('Mengirim...', false);
+      fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) })
+        .then(() => setSyncBadge('Terkirim ke Sheet', true))
+        .catch(() => setSyncBadge('Gagal kirim', false));
+    }
+
+    async function pullFromGoogleSheet(notify = false) {
+      const url = localStorage.getItem(SYNC_URL_KEY);
+      if (!url) { setSyncBadge('Lokal', false); return; }
+      try {
+        setSyncBadge('Sinkron...', false);
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data?.ok || !Array.isArray(data.records)) throw new Error('Respon tidak valid');
+        const mapById = new Map();
+        data.records.forEach(r => { if (r?.id) mapById.set(String(r.id), r); });
+        const merged = Array.from(mapById.values()).sort((a, b) => String(b.tanggal || '').localeCompare(String(a.tanggal || '')));
+        saveRecords(merged);
+        if (data.targets && typeof data.targets === 'object') {
+          TARGET_SASARAN_KRS = Object.assign({}, TARGET_SASARAN_KRS, data.targets);
+          localStorage.setItem(TARGET_CACHE_KEY, JSON.stringify(TARGET_SASARAN_KRS));
+          if (currentUser?.role === 'admin') populateFilterKecamatan();
+        }
+        renderHistoryTable();
+        if (currentUser?.role === 'admin') renderAdminDashboard();
+        setSyncBadge(`Live ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`, true);
+        if (notify) showToast(`Sinkronisasi berhasil (${merged.length} data).`, 'success');
+      } catch (_) {
+        setSyncBadge('Lokal / Offline', false);
+        if (notify) showToast('Gagal menarik data dari Spreadsheet.', 'error');
+      }
+    }
+
+    function openSyncModal() { document.getElementById('sync-url-input').value = localStorage.getItem(SYNC_URL_KEY) || ''; document.getElementById('modal-sync').classList.remove('hidden'); }
+    function closeSyncModal() { document.getElementById('modal-sync').classList.add('hidden'); }
+    function saveSyncUrl() { localStorage.setItem(SYNC_URL_KEY, val('sync-url-input')); closeSyncModal(); showToast('URL Spreadsheet disimpan!', 'success'); pullFromGoogleSheet(true); }
+
+    function getFilteredRecords() {
+      const tahun = document.getElementById('filter-tahun')?.value || '2026', bulan = document.getElementById('filter-bulan')?.value || 'all';
+      const kec = document.getElementById('filter-kecamatan')?.value || 'all', desa = document.getElementById('filter-desa')?.value || 'all';
+      return getRecords().filter(r => {
+        const tgl = r.tanggal || '';
+        if (tahun && !tgl.startsWith(tahun)) return false;
+        if (bulan !== 'all' && tgl.slice(5, 7) !== bulan) return false;
+        if (kec !== 'all' && r.kecamatan !== kec) return false;
+        if (desa !== 'all' && r.desa !== desa) return false;
+        return true;
+      });
+    }
+
+    function renderAdminDashboard() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      const kecFilter = document.getElementById('filter-kecamatan').value, rows = getFilteredRecords();
+      const sasaran = kecFilter === 'all' ? Object.values(TARGET_SASARAN_KRS).reduce((a, b) => a + b, 0) : (TARGET_SASARAN_KRS[kecFilter] || 0);
+      const keluarga = rows.length, berisiko = rows.filter(r => r.isRisk).length;
+      document.getElementById('kpi-keluarga').textContent = keluarga;
+      document.getElementById('kpi-sasaran').textContent = sasaran.toLocaleString('id-ID');
+      document.getElementById('kpi-berisiko').textContent = berisiko;
+      document.getElementById('kpi-aman').textContent = Math.max(0, keluarga - berisiko);
+      document.getElementById('kpi-kader').textContent = new Set(rows.map(r => r.nama_tpk || r.namaKader).filter(Boolean)).size;
+      document.getElementById('kpi-pendampingan').textContent = keluarga;
+      document.getElementById('kpi-belum').textContent = Math.max(0, sasaran - keluarga).toLocaleString('id-ID');
+      document.getElementById('kpi-persen').textContent = (sasaran > 0 ? ((keluarga / sasaran) * 100).toFixed(1) : '0.0') + '%';
+      document.getElementById('kpi-intervensi').textContent = berisiko;
+      document.getElementById('kpi-selesai-intervensi').textContent = rows.filter(r => r.sudahIntervensi).length;
+      document.getElementById('kpi-pus').textContent = rows.filter(r => r.isPus).length;
+      document.getElementById('kpi-catin').textContent = rows.filter(r => r.categories?.catin).length;
+      document.getElementById('kpi-bumil').textContent = rows.filter(r => r.categories?.bumil).length;
+      document.getElementById('kpi-bupas').textContent = rows.filter(r => r.categories?.bupas).length;
+      document.getElementById('kpi-baduta').textContent = rows.filter(r => r.categories?.baduta).length;
+      document.getElementById('kpi-balita').textContent = rows.filter(r => r.categories?.balita).length;
+      renderCharts(rows); renderRekapTable();
+    }
+
+    function renderCharts(rows) {
+      const counts = {}; rows.forEach(r => { counts[r.kecamatan] = (counts[r.kecamatan] || 0) + 1; });
+      const topKec = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (chartWilayah) chartWilayah.destroy();
+      chartWilayah = new Chart(document.getElementById('chart-wilayah').getContext('2d'), {
+        type: 'bar', data: { labels: topKec.map(x => x[0]), datasets: [{ label: 'Pendampingan', data: topKec.map(x => x[1]), backgroundColor: '#7e22ce' }] },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+      if (chartIndikator) chartIndikator.destroy();
+      chartIndikator = new Chart(document.getElementById('chart-indikator').getContext('2d'), {
+        type: 'doughnut', data: { labels: ['ASFR/Rokok', 'KEK/Anemia', 'Stunting/Sanitasi'], datasets: [{ data: [rows.filter(r => r.ind_asfr).length, rows.filter(r => r.ind_kek).length, rows.filter(r => r.ind_stunting).length], backgroundColor: ['#f59e0b', '#e11d48', '#0284c7'] }] },
+        options: { responsive: true }
+      });
+    }
+        function buildRekapRows() {
+      const tahun = document.getElementById('filter-tahun')?.value || '2026';
+      const bulan = document.getElementById('filter-bulan')?.value || 'all';
+      const kecFilter = document.getElementById('filter-kecamatan')?.value || 'all';
+      const desaFilter = document.getElementById('filter-desa')?.value || 'all';
+
+      const allRecords = getRecords().filter(r => {
+        const tgl = String(r.tanggal || '');
+        if (tahun && !tgl.startsWith(tahun)) return false;
+        if (bulan !== 'all' && tgl.slice(5, 7) !== bulan) return false;
+        if (desaFilter !== 'all' && r.desa !== desaFilter) return false;
+        return true;
+      });
+
+      const kecList = kecFilter === 'all' ? Object.keys(TARGET_SASARAN_KRS) : [kecFilter];
+
+      return kecList.map(kec => {
+        const rows = allRecords.filter(r => r.kecamatan === kec);
+        const sasaran = TARGET_SASARAN_KRS[kec] || 0;
+        const tanggalTerakhir = rows.map(r => r.tanggal || '').filter(Boolean).sort().pop() || '-';
+
+        let dataBaru = 0;
+        let pendampinganLanjutan = 0;
+
+        rows.forEach(r => {
+          const jenis = String(r.jenis_pendampingan || '').trim().toLowerCase();
+          const pendKe = Number(r.pendampingan_ke || 1);
+
+          if (jenis === 'data baru' || jenis === 'baru') {
+            dataBaru++;
+          } else if (
+            jenis === 'masa pendampingan' ||
+            jenis === 'pendampingan' ||
+            jenis.includes('kunjungan') ||
+            jenis.includes('kie') ||
+            jenis.includes('rujuk') ||
+            jenis.includes('bansos')
+          ) {
+            pendampinganLanjutan++;
+          } else if (pendKe <= 1) {
+            dataBaru++;
+          } else {
+            pendampinganLanjutan++;
+          }
+        });
+
+        const belumTerdampingi = Math.max(0, sasaran - rows.length);
+        const jumlahPus = rows.filter(r => r.isPus || String(r.status_pus || '').toLowerCase() === 'ya').length;
+        const catin = rows.filter(r => r.categories?.catin || String(r.sasaran || '').toLowerCase().includes('catin')).length;
+        const bumil = rows.filter(r => r.categories?.bumil || String(r.sasaran || '').toLowerCase().includes('bumil')).length;
+        const bupas = rows.filter(r => r.categories?.bupas || String(r.sasaran || '').toLowerCase().includes('bupas') || String(r.sasaran || '').toLowerCase().includes('nifas')).length;
+        const baduta = rows.filter(r => r.categories?.baduta || String(r.sasaran || '').toLowerCase().includes('baduta')).length;
+        const balita = rows.filter(r => r.categories?.balita || String(r.sasaran || '').toLowerCase().includes('balita')).length;
+
+        let tidakMenerima = 0, bimbinganPerkawinan = 0, bansos = 0, kie = 0, pmt = 0, genting = 0, rujukan = 0, jumlahIntervensi = 0;
+        let jambanTidakLayak = 0, jambanMandiri = 0, jambanDanaDesa = 0, jambanDanaKec = 0, jambanDinasPerkin = 0;
+        let airTidakLayak = 0, airMandiri = 0, airDanaDesa = 0, airDanaKec = 0, airDinasPerkin = 0;
+        let asfr = 0, tMuda = 0, tTua = 0, tBanyak = 0, tDekat = 0;
+        let pusTidakBerKb = 0, mow = 0, mop = 0, iud = 0, implan = 0, suntik = 0, pil = 0, kondom = 0;
+
+        rows.forEach(r => {
+          const statusPend = String(r.status_pendampingan || '').toLowerCase();
+          const jenisPend = String(r.jenis_pendampingan || '').toLowerCase();
+          const jenisInt = String(r.jenis_intervensi || '').toLowerCase();
+          const sumberInt = String(r.sumber_intervensi || '').toLowerCase();
+          const gabungan = `${jenisPend} ${jenisInt}`;
+
+          if (statusPend.includes('menolak') || gabungan.includes('tidak menerima')) tidakMenerima++;
+          if (gabungan.includes('bimbingan') || gabungan.includes('perkawinan') || gabungan.includes('catin')) bimbinganPerkawinan++;
+          if (gabungan.includes('bansos')) bansos++;
+          if (gabungan.includes('kie') || gabungan.includes('penyuluhan') || gabungan.includes('edukasi')) kie++;
+          if (gabungan.includes('pmt') || gabungan.includes('mbg')) pmt++;
+          if (gabungan.includes('genting')) genting++;
+          if (gabungan.includes('rujuk')) rujukan++;
+          if (r.sudahIntervensi || (jenisInt && !gabungan.includes('tidak menerima'))) jumlahIntervensi++;
+
+          if (Boolean(r.indJamban) || String(r.status_jamban || '').toLowerCase().includes('tidak')) {
+            jambanTidakLayak++;
+            if (sumberInt.includes('mandiri')) jambanMandiri++;
+            if (sumberInt.includes('desa')) jambanDanaDesa++;
+            if (sumberInt.includes('kecamatan')) jambanDanaKec++;
+            if (sumberInt.includes('perkin')) jambanDinasPerkin++;
+          }
+          if (Boolean(r.indAir) || String(r.status_air || '').toLowerCase().includes('tidak')) {
+            airTidakLayak++;
+            if (sumberInt.includes('mandiri')) airMandiri++;
+            if (sumberInt.includes('desa')) airDanaDesa++;
+            if (sumberInt.includes('kecamatan')) airDanaKec++;
+            if (sumberInt.includes('perkin')) airDinasPerkin++;
+          }
+
+          const usiaIbu = Number(r.bumil_usia || 0);
+          const jarakAnak = Number(r.jarak_anak_tahun ?? NaN);
+          const anakKe = Number(r.bumil_hamil_ke || r.nifas_anak_ke || 0);
+          const faktor4t = String(r.faktor_4t || '').toLowerCase();
+
+          if (r.ind_asfr || (usiaIbu > 0 && usiaIbu < 20)) asfr++;
+          if ((usiaIbu > 0 && usiaIbu < 20) || faktor4t.includes('muda')) tMuda++;
+          if (usiaIbu >= 35 || faktor4t.includes('tua')) tTua++;
+          if (anakKe > 3 || faktor4t.includes('banyak')) tBanyak++;
+          if ((!Number.isNaN(jarakAnak) && jarakAnak > 0 && jarakAnak < 2) || faktor4t.includes('dekat')) tDekat++;
+
+          const kb = String(r.alat_kontrasepsi || '').toLowerCase().trim();
+          const isPusRow = r.isPus || String(r.status_pus || '').toLowerCase() === 'ya';
+          if (kb.includes('mow')) mow++;
+          else if (kb.includes('mop')) mop++;
+          else if (kb.includes('iud') || kb.includes('akdr')) iud++;
+          else if (kb.includes('implan') || kb.includes('susuk')) implan++;
+          else if (kb.includes('suntik')) suntik++;
+          else if (kb.includes('pil')) pil++;
+          else if (kb.includes('kondom')) kondom++;
+          else if (isPusRow || Boolean(r.pus_tidak_ber_kb)) pusTidakBerKb++;
+        });
+
+        return {
+          tanggal: tanggalTerakhir,
+          kecamatan: kec,
+          sasaran,
+          dataBaru,
+          pendampinganLanjutan,
+          belumTerdampingi,
+          jumlahPus,
+          catin,
+          bumil,
+          bupas,
+          baduta,
+          balita,
+          jumlahIntervensi,
+          tidakMenerima,
+          bimbinganPerkawinan,
+          bansos,
+          kie,
+          pmt,
+          genting,
+          rujukan,
+          jambanTidakLayak,
+          jambanMandiri,
+          jambanDanaDesa,
+          jambanDanaKec,
+          jambanDinasPerkin,
+          airTidakLayak,
+          airMandiri,
+          airDanaDesa,
+          airDanaKec,
+          airDinasPerkin,
+          asfr,
+          tMuda,
+          tTua,
+          tBanyak,
+          tDekat,
+          pusTidakBerKb,
+          mow,
+          mop,
+          iud,
+          implan,
+          suntik,
+          pil,
+          kondom
+        };
+      });
+    }
+
+
+    function renderRekapTable() {
+      const tbody = document.getElementById('rekap-tpk-tbody');
+      if (!tbody) return;
+      lastRekapRows = buildRekapRows();
+      if (!lastRekapRows.length) { tbody.innerHTML = '<tr><td colspan="43" class="py-6 text-slate-400">Tidak ada data rekapitulasi.</td></tr>'; return; }
+      tbody.innerHTML = lastRekapRows.map(row => `
+        <tr class="hover:bg-emerald-50/40">
+          <td class="border border-slate-200 px-3 py-2 text-left font-semibold whitespace-nowrap"><button type="button" onclick="focusKecamatanFilter('${row.kecamatan}')" class="text-sky-700 hover:underline text-left">${row.kecamatan}</button></td>
+          <td class="border border-slate-200 px-2 py-2 bg-emerald-50/50 font-medium text-slate-800">${row.sasaran}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-sky-700">${row.dataBaru}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-purple-700">${row.pendampinganLanjutan}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-rose-600">${row.belumTerdampingi}</td>
+          <td class="border border-slate-200 px-2 py-2 bg-emerald-50/70 font-bold text-emerald-900">${row.jumlahPus}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.catin}</td><td class="border border-slate-200 px-2 py-2 font-semibold text-sky-700">${row.bumil}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.bupas}</td><td class="border border-slate-200 px-2 py-2">${row.baduta}</td><td class="border border-slate-200 px-2 py-2">${row.balita}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-emerald-700">${row.jumlahIntervensi}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.tidakMenerima}</td><td class="border border-slate-200 px-2 py-2">${row.bimbinganPerkawinan}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.bansos}</td><td class="border border-slate-200 px-2 py-2">${row.kie}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.pmt}</td><td class="border border-slate-200 px-2 py-2">${row.genting}</td><td class="border border-slate-200 px-2 py-2">${row.rujukan}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-amber-700">${row.jambanTidakLayak}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.jambanMandiri}</td><td class="border border-slate-200 px-2 py-2">${row.jambanDanaDesa}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.jambanDanaKec}</td><td class="border border-slate-200 px-2 py-2">${row.jambanDinasPerkin}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-amber-700">${row.airTidakLayak}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.airMandiri}</td><td class="border border-slate-200 px-2 py-2">${row.airDanaDesa}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.airDanaKec}</td><td class="border border-slate-200 px-2 py-2">${row.airDinasPerkin}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-rose-700">${row.asfr}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.tMuda}</td><td class="border border-slate-200 px-2 py-2">${row.tTua}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.tBanyak}</td><td class="border border-slate-200 px-2 py-2">${row.tDekat}</td>
+          <td class="border border-slate-200 px-2 py-2 font-semibold text-purple-700">${row.pusTidakBerKb}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.mow}</td><td class="border border-slate-200 px-2 py-2">${row.mop}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.iud}</td><td class="border border-slate-200 px-2 py-2">${row.implan}</td>
+          <td class="border border-slate-200 px-2 py-2">${row.suntik}</td><td class="border border-slate-200 px-2 py-2">${row.pil}</td><td class="border border-slate-200 px-2 py-2">${row.kondom}</td>
+        </tr>
+      `).join('');
+    }
+
+    function focusKecamatanFilter(kec) { const sel = document.getElementById('filter-kecamatan'); if (sel) { sel.value = kec; onFilterKecamatanChange(); } }
+
+    function exportRekapExcel() {
+      const rows = lastRekapRows.length ? lastRekapRows : buildRekapRows();
+      const lines = [REKAP_HEADERS.join(',')].concat(rows.map(r => [
+        r.tanggal, r.kecamatan, r.sasaran, r.dataBaru, r.pendampinganLanjutan, r.belumTerdampingi, r.jumlahPus,
+        r.catin, r.bumil, r.bupas, r.baduta, r.balita, r.jumlahIntervensi, r.tidakMenerima, r.bimbinganPerkawinan,
+        r.bansos, r.kie, r.pmt, r.genting, r.rujukan, r.jambanTidakLayak, r.jambanMandiri, r.jambanDanaDesa,
+        r.jambanDanaKec, r.jambanDinasPerkin, r.airTidakLayak, r.airMandiri, r.airDanaDesa, r.airDanaKec, r.airDinasPerkin,
+        r.asfr, r.tMuda, r.tTua, r.tBanyak, r.tDekat, r.pusTidakBerKb, r.mow, r.mop, r.iud, r.implan, r.suntik, r.pil, r.kondom
+      ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `rekap_pendampingan_tpk_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    }
+
+    function parseCSVLine(line) {
+      const result = []; let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; } else inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+      result.push(cur.trim()); return result;
+    }
+
+    function handleImportCSV(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) { showToast('File CSV kosong atau tidak valid.', 'error'); return; }
+        const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+        const existing = getRecords(), existingIds = new Set(existing.map(r => r.id)), seenNikInFile = new Set();
+        const imported = [];
+        let skippedInvalidNik = 0, skippedDuplicateNik = 0;
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]), row = {};
+          headers.forEach((h, idx) => { row[h] = cols[idx] ?? ''; });
+          const nikCheck = validateNikInput(row['nik'] || row['nik_kk'] || '');
+          if (!nikCheck.valid) { skippedInvalidNik++; continue; }
+          const id = row['id'] || `CSV-${Date.now()}-${i}`;
+          if (existingIds.has(id)) continue;
+          const dupExisting = findDuplicateNikRecords(nikCheck.nik, id);
+          if (seenNikInFile.has(nikCheck.nik) || (STRICT_BLOCK_DUPLICATE_NIK && dupExisting.length > 0)) { skippedDuplicateNik++; continue; }
+          seenNikInFile.add(nikCheck.nik);
+
+          const sasaranStr = String(row['sasaran'] || '').toLowerCase(), statusRisikoStr = String(row['status_risiko'] || '').toLowerCase();
+          const isPus = String(row['status_pus'] || '').toLowerCase() === 'ya';
+          const record = {
+            id, tanggal: row['tanggal'] || new Date().toISOString().slice(0, 10),
+            kecamatan: row['kecamatan'] || row['wilayah/kecamatan'] || '', desa: row['desa'] || '',
+            nama_tpk: row['nama_tpk'] || row['nama_kader'] || '', nik: nikCheck.nik, nikKk: nikCheck.nik,
+            nama_kepala_keluarga: row['nama_kepala_keluarga'] || row['nama_kk'] || '', sasaran: row['sasaran'] || 'UMUM',
+            pendampingan_ke: Number(row['pendampingan_ke'] || 1), status_pendampingan: row['status_pendampingan'] || 'Terlaksana',
+            jenis_pendampingan: row['jenis_pendampingan'] || '', jenis_intervensi: row['jenis_intervensi'] || '',
+            sumber_intervensi: row['sumber_intervensi'] || '', status_jamban: row['status_jamban'] || 'Layak',
+            status_air: row['status_air'] || 'Layak', indJamban: String(row['status_jamban'] || '').toLowerCase().includes('tidak'),
+            indAir: String(row['status_air'] || '').toLowerCase().includes('tidak'),
+            alat_kontrasepsi: row['alat_kontrasepsi'] || '', pus_tidak_ber_kb: String(row['pus_tidak_ber_kb']).toLowerCase() === 'true',
+            jarak_anak_tahun: row['jarak_anak_tahun'] === '' ? '' : Number(row['jarak_anak_tahun']), faktor_4t: row['faktor_4t'] || '',
+            sudahIntervensi: Boolean(row['jenis_intervensi']) && String(row['jenis_intervensi']).toUpperCase() !== 'TIDAK MENERIMA',
+            status_pus: isPus ? 'Ya' : 'Tidak', isPus,
+            categories: { catin: sasaranStr.includes('catin'), bumil: sasaranStr.includes('bumil'), bupas: sasaranStr.includes('bupas') || sasaranStr.includes('nifas'), baduta: sasaranStr.includes('baduta'), balita: sasaranStr.includes('balita') },
+            ind_asfr: String(row['ind_asfr']).toLowerCase() === 'true', ind_kek: String(row['ind_kek']).toLowerCase() === 'true', ind_stunting: String(row['ind_stunting']).toLowerCase() === 'true',
+            isRisk: statusRisikoStr.includes('berisiko') && !statusRisikoStr.includes('tidak'), status_risiko: row['status_risiko'] || 'Tidak Berisiko'
+          };
+          existing.unshift(record); existingIds.add(id); imported.push(record);
+        }
+
+        saveRecords(existing);
+        if (imported.length) syncToGoogleSheet({ action: 'upsert', records: imported });
+        renderAdminDashboard(); renderHistoryTable();
+        showToast(`Import: ${imported.length} masuk, ${skippedDuplicateNik} duplikat NIK, ${skippedInvalidNik} NIK tidak valid.`, imported.length ? 'success' : 'error');
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function renderHistoryTable() {
+      const q = (document.getElementById('search-history')?.value || '').toLowerCase();
+      let rows = getRecords();
+      if (currentUser?.role === 'kader') rows = rows.filter(r => r.kecamatan === currentUser.kecamatan);
+      if (q) rows = rows.filter(r => (r.nama_kepala_keluarga || '').toLowerCase().includes(q) || (r.nik || '').toLowerCase().includes(q));
+      const tbody = document.getElementById('history-tbody');
+      if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada data pendampingan.</td></tr>'; return; }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2.5 px-3">${r.tanggal || '-'}</td>
+          <td class="py-2.5 px-3">${r.kecamatan} / ${r.desa}</td>
+          <td class="py-2.5 px-3 font-medium">${r.nama_kepala_keluarga} <span class="text-xs text-slate-400 block">${r.nik}</span></td>
+          <td class="py-2.5 px-3">${r.sasaran || '-'}</td>
+          <td class="py-2.5 px-3">${r.isRisk ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">Berisiko</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Tidak Berisiko</span>'}</td>
+          <td class="py-2.5 px-3"><button type="button" onclick="deleteRecord('${r.id}')" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRecord(id) {
+      saveRecords(getRecords().filter(r => r.id !== id));
+      syncToGoogleSheet({ action: 'delete', records: [{ id, deleted: true }] });
+      renderHistoryTable();
+      if (currentUser?.role === 'admin') renderAdminDashboard();
+      showToast('Data dihapus.', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        const cachedTargets = JSON.parse(localStorage.getItem(TARGET_CACHE_KEY) || 'null');
+        if (cachedTargets && typeof cachedTargets === 'object') TARGET_SASARAN_KRS = Object.assign({}, TARGET_SASARAN_KRS, cachedTargets);
+      } catch (_) {}
+      document.getElementById('tanggal').value = new Date().toISOString().slice(0, 10);
+      populateKecamatanDropdowns(); restoreSession();
+      if (window.lucide) lucide.createIcons();
+    });
+        function openOfficialPdfReport() {
+      const rows = lastRekapRows.length ? lastRekapRows : buildRekapRows();
+      const tahun = document.getElementById('filter-tahun')?.value || '2026';
+      const bulanEl = document.getElementById('filter-bulan');
+      const bulanLabel = bulanEl && bulanEl.value !== 'all'
+        ? bulanEl.options[bulanEl.selectedIndex].text
+        : 'Semua Bulan';
+      const kecFilter = document.getElementById('filter-kecamatan')?.value || 'all';
+      const desaFilter = document.getElementById('filter-desa')?.value || 'all';
+
+      const total = rows.reduce((acc, r) => {
+        acc.sasaran += Number(r.sasaran || 0);
+        acc.dataBaru += Number(r.dataBaru || 0);
+        acc.pendampinganLanjutan += Number(r.pendampinganLanjutan || 0);
+        acc.belumTerdampingi += Number(r.belumTerdampingi || 0);
+        acc.jumlahPus += Number(r.jumlahPus || 0);
+        acc.catin += Number(r.catin || 0);
+        acc.bumil += Number(r.bumil || 0);
+        acc.bupas += Number(r.bupas || 0);
+        acc.baduta += Number(r.baduta || 0);
+        acc.balita += Number(r.balita || 0);
+        acc.jumlahIntervensi += Number(r.jumlahIntervensi || 0);
+        acc.tidakMenerima += Number(r.tidakMenerima || 0);
+        acc.bimbinganPerkawinan += Number(r.bimbinganPerkawinan || 0);
+        acc.bansos += Number(r.bansos || 0);
+        acc.kie += Number(r.kie || 0);
+        acc.pmt += Number(r.pmt || 0);
+        acc.genting += Number(r.genting || 0);
+        acc.rujukan += Number(r.rujukan || 0);
+        acc.jambanTidakLayak += Number(r.jambanTidakLayak || 0);
+        acc.jambanMandiri += Number(r.jambanMandiri || 0);
+        acc.jambanDanaDesa += Number(r.jambanDanaDesa || 0);
+        acc.jambanDanaKec += Number(r.jambanDanaKec || 0);
+        acc.jambanDinasPerkin += Number(r.jambanDinasPerkin || 0);
+        acc.airTidakLayak += Number(r.airTidakLayak || 0);
+        acc.airMandiri += Number(r.airMandiri || 0);
+        acc.airDanaDesa += Number(r.airDanaDesa || 0);
+        acc.airDanaKec += Number(r.airDanaKec || 0);
+        acc.airDinasPerkin += Number(r.airDinasPerkin || 0);
+        acc.asfr += Number(r.asfr || 0);
+        acc.tMuda += Number(r.tMuda || 0);
+        acc.tTua += Number(r.tTua || 0);
+        acc.tBanyak += Number(r.tBanyak || 0);
+        acc.tDekat += Number(r.tDekat || 0);
+        acc.pusTidakBerKb += Number(r.pusTidakBerKb || 0);
+        acc.mow += Number(r.mow || 0);
+        acc.mop += Number(r.mop || 0);
+        acc.iud += Number(r.iud || 0);
+        acc.implan += Number(r.implan || 0);
+        acc.suntik += Number(r.suntik || 0);
+        acc.pil += Number(r.pil || 0);
+        acc.kondom += Number(r.kondom || 0);
+        return acc;
+      }, {
+        sasaran: 0, dataBaru: 0, pendampinganLanjutan: 0, belumTerdampingi: 0, jumlahPus: 0,
+        catin: 0, bumil: 0, bupas: 0, baduta: 0, balita: 0,
+        jumlahIntervensi: 0, tidakMenerima: 0, bimbinganPerkawinan: 0, bansos: 0, kie: 0, pmt: 0, genting: 0, rujukan: 0,
+        jambanTidakLayak: 0, jambanMandiri: 0, jambanDanaDesa: 0, jambanDanaKec: 0, jambanDinasPerkin: 0,
+        airTidakLayak: 0, airMandiri: 0, airDanaDesa: 0, airDanaKec: 0, airDinasPerkin: 0,
+        asfr: 0, tMuda: 0, tTua: 0, tBanyak: 0, tDekat: 0, pusTidakBerKb: 0,
+        mow: 0, mop: 0, iud: 0, implan: 0, suntik: 0, pil: 0, kondom: 0
+      });
+
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+
+      const origin = window.location.origin || '';
+      const logoUrl = `${origin}/logo.png`;
+      const tanggalCetak = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const bodyRowsHtml = rows.map(r => `
+        <tr>
+          <td class="nowrap">${esc(r.tanggal || '-')}</td>
+          <td class="left nowrap">${esc(r.kecamatan)}</td>
+          <td>${r.sasaran}</td>
+          <td>${r.dataBaru}</td>
+          <td>${r.pendampinganLanjutan}</td>
+          <td>${r.belumTerdampingi}</td>
+          <td class="pus-col">${r.jumlahPus}</td>
+          <td>${r.catin}</td>
+          <td>${r.bumil}</td>
+          <td>${r.bupas}</td>
+          <td>${r.baduta}</td>
+          <td>${r.balita}</td>
+          <td>${r.jumlahIntervensi}</td>
+          <td>${r.tidakMenerima}</td>
+          <td>${r.bimbinganPerkawinan}</td>
+          <td>${r.bansos}</td>
+          <td>${r.kie}</td>
+          <td>${r.pmt}</td>
+          <td>${r.genting}</td>
+          <td>${r.rujukan}</td>
+          <td>${r.jambanTidakLayak}</td>
+          <td>${r.jambanMandiri}</td>
+          <td>${r.jambanDanaDesa}</td>
+          <td>${r.jambanDanaKec}</td>
+          <td>${r.jambanDinasPerkin}</td>
+          <td>${r.airTidakLayak}</td>
+          <td>${r.airMandiri}</td>
+          <td>${r.airDanaDesa}</td>
+          <td>${r.airDanaKec}</td>
+          <td>${r.airDinasPerkin}</td>
+          <td>${r.asfr}</td>
+          <td>${r.tMuda}</td>
+          <td>${r.tTua}</td>
+          <td>${r.tBanyak}</td>
+          <td>${r.tDekat}</td>
+          <td>${r.pusTidakBerKb}</td>
+          <td>${r.mow}</td>
+          <td>${r.mop}</td>
+          <td>${r.iud}</td>
+          <td>${r.implan}</td>
+          <td>${r.suntik}</td>
+          <td>${r.pil}</td>
+          <td>${r.kondom}</td>
+        </tr>
+      `).join('');
+
+      const win = window.open('', '_blank', 'width=1400,height=900');
+      if (!win) {
+        showToast('Popup diblokir browser. Izinkan popup lalu coba lagi.', 'error');
+        return;
+      }
+
+      const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Resmi Rekapitulasi Pendampingan TPK - DPPKB Kabupaten Tangerang</title>
+  <style>
+    @page { size: A3 landscape; margin: 8mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px 14px 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+      font-size: 8.5px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+    .btn-print {
+      background: #0f766e;
+      color: #fff;
+      border: 0;
+      border-radius: 5px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: #115e59; }
+    .kop {
+      position: relative;
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .kop img {
+      position: absolute;
+      left: 6px;
+      top: 0;
+      height: 44px;
+      width: auto;
+    }
+    .kop-instansi { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+    .kop-dinas { font-size: 13px; font-weight: 800; color: #0f5132; margin-top: 1px; }
+    .kop-alamat { font-size: 8.5px; color: #334155; margin-top: 1px; }
+    .judul {
+      text-align: center;
+      margin: 6px 0 8px;
+    }
+    .judul h1 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: underline;
+    }
+    .judul p {
+      margin: 2px 0 0;
+      font-size: 9px;
+      color: #334155;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    thead th {
+      background: #14532d;
+      color: #ffffff;
+      border: 0.6px solid #0f172a;
+      padding: 3px 2px;
+      font-size: 7.2px;
+      line-height: 1.15;
+      text-align: center;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+    thead tr:nth-child(2) th { background: #166534; }
+    tbody td, tfoot td {
+      border: 0.6px solid #475569;
+      padding: 2.5px 2px;
+      text-align: center;
+      vertical-align: middle;
+      font-size: 7.4px;
+    }
+    tbody td.left, tfoot td.left { text-align: left; padding-left: 4px; font-weight: 600; }
+    .nowrap { white-space: nowrap; }
+    .pus-col { background: #ecfdf5; font-weight: 700; color: #064e3b; }
+    tfoot td { background: #e2e8f0; font-weight: 700; }
+    .ttd-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+      page-break-inside: avoid;
+    }
+    .ttd {
+      width: 240px;
+      text-align: center;
+      font-size: 9.5px;
+      line-height: 1.45;
+    }
+    .ttd .nama {
+      margin-top: 56px;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+    @media print {
+      .toolbar { display: none !important; }
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <div class="kop">
+    <img src="${esc(logoUrl)}" alt="Logo" onerror="this.style.display='none'" />
+    <div class="kop-instansi">PEMERINTAH KABUPATEN TANGERANG</div>
+    <div class="kop-dinas">DINAS PENGENDALIAN PENDUDUK DAN KELUARGA BERENCANA</div>
+    <div class="kop-alamat">JL. KH. Sarbini No.2 Lt.1 Komplek Perkantoran Tigaraksa</div>
+  </div>
+
+  <div class="judul">
+    <h1>LAPORAN REKAPITULASI HASIL PENDAMPINGAN TIM PENDAMPING KELUARGA (TPK)</h1>
+    <p>Sistem Informasi Lingkup Keluarga Resiko Stunting (Appsiling) - Kabupaten Tangerang &bull; Periode: ${esc(bulanLabel)} ${esc(tahun)}${kecFilter !== 'all' ? ' &bull; Kec. ' + esc(kecFilter) : ''}${desaFilter !== 'all' ? ' &bull; Desa ' + esc(desaFilter) : ''}</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th rowspan="2" style="width:4.2%">Tanggal</th>
+        <th rowspan="2" style="width:5.4%">Wilayah/Kecamatan</th>
+        <th rowspan="2" style="width:3.1%">Jumlah Sasaran KRS</th>
+        <th colspan="2">KRS Terdampingi</th>
+        <th rowspan="2" style="width:3.2%">KRS Belum Terdampingi</th>
+        <th rowspan="2" style="width:2.7%">JUMLAH PUS</th>
+        <th colspan="5">JENIS SASARAN</th>
+        <th rowspan="2" style="width:3.0%">JUMLAH KRS INTERVENSI</th>
+        <th colspan="6">JENIS INTERVENSI</th>
+        <th rowspan="2" style="width:2.8%">JUMLAH KRS RUJUKAN</th>
+        <th rowspan="2" style="width:2.9%">JAMBAN TIDAK LAYAK</th>
+        <th colspan="4">INTERVENSI SANITASI JAMBAN</th>
+        <th rowspan="2" style="width:3.2%">SUMBER AIR MINUM TIDAK LAYAK</th>
+        <th colspan="4">INTERVENSI SANITASI AIR MINUM</th>
+        <th rowspan="2" style="width:2.2%">ASFR</th>
+        <th colspan="4">FAKTOR RISIKO (4T)</th>
+        <th rowspan="2" style="width:2.6%">PUS TIDAK BER-KB</th>
+        <th colspan="7">ALAT KONTRASEPSI MODERN</th>
+      </tr>
+      <tr>
+        <th>Data Baru</th><th>Pendampingan</th>
+        <th>CATIN</th><th>BUMIL</th><th>BUPAS</th><th>BADUTA</th><th>BALITA</th>
+        <th>TIDAK MENERIMA</th><th>Bimbingan perkawinan</th><th>Bansos</th><th>KIE</th><th>PMT</th><th>GENTING</th>
+        <th>MANDIRI</th><th>DANA DESA</th><th>DANA KECAMATAN</th><th>DINAS PERKIN</th>
+        <th>MANDIRI</th><th>DANA DESA</th><th>DANA KECAMATAN</th><th>DINAS PERKIN</th>
+        <th>TERLALU MUDA</th><th>TERLALU TUA</th><th>TERLALU BANYAK</th><th>TERLALU DEKAT</th>
+        <th>MOW</th><th>MOP</th><th>IUD</th><th>IMPLAN</th><th>SUNTIK</th><th>PIL</th><th>KONDOM</th>
+      </tr>
+    </thead>
+    <tbody>${bodyRowsHtml}</tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2" class="left">TOTAL</td>
+        <td>${total.sasaran}</td>
+        <td>${total.dataBaru}</td>
+        <td>${total.pendampinganLanjutan}</td>
+        <td>${total.belumTerdampingi}</td>
+        <td class="pus-col">${total.jumlahPus}</td>
+        <td>${total.catin}</td>
+        <td>${total.bumil}</td>
+        <td>${total.bupas}</td>
+        <td>${total.baduta}</td>
+        <td>${total.balita}</td>
+        <td>${total.jumlahIntervensi}</td>
+        <td>${total.tidakMenerima}</td>
+        <td>${total.bimbinganPerkawinan}</td>
+        <td>${total.bansos}</td>
+        <td>${total.kie}</td>
+        <td>${total.pmt}</td>
+        <td>${total.genting}</td>
+        <td>${total.rujukan}</td>
+        <td>${total.jambanTidakLayak}</td>
+        <td>${total.jambanMandiri}</td>
+        <td>${total.jambanDanaDesa}</td>
+        <td>${total.jambanDanaKec}</td>
+        <td>${total.jambanDinasPerkin}</td>
+        <td>${total.airTidakLayak}</td>
+        <td>${total.airMandiri}</td>
+        <td>${total.airDanaDesa}</td>
+        <td>${total.airDanaKec}</td>
+        <td>${total.airDinasPerkin}</td>
+        <td>${total.asfr}</td>
+        <td>${total.tMuda}</td>
+        <td>${total.tTua}</td>
+        <td>${total.tBanyak}</td>
+        <td>${total.tDekat}</td>
+        <td>${total.pusTidakBerKb}</td>
+        <td>${total.mow}</td>
+        <td>${total.mop}</td>
+        <td>${total.iud}</td>
+        <td>${total.implan}</td>
+        <td>${total.suntik}</td>
+        <td>${total.pil}</td>
+        <td>${total.kondom}</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="ttd-wrap">
+    <div class="ttd">
+      <div>Tangerang, ${esc(tanggalCetak)}</div>
+      <div>Kepala Dinas DPPKB<br/>Kabupaten Tangerang</div>
+      <div class="nama">dr. Achmad Muchlis, MARS</div>
+      <div>NIP. 19720130 200604 1 009</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+    }
+
+  </script>
+</body>
+</html>
